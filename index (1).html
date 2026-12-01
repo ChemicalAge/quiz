@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz: algorytmika</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#171b2e;--mu:#5d6482;--ac:#5560f5;--ok:#15935a;--okb:#e0f6ea;--no:#d83a52;--nob:#fde6ea;--bd:#dde1ee;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1020;--card:#171a2f;--tx:#eef0fb;--mu:#9aa1c6;--ac:#8d95ff;--ok:#4fd699;--okb:#12392b;--no:#ff7a8f;--nob:#40161f;--bd:#2b3050}}
+:root[data-theme="dark"]{--bg:#0e1020;--card:#171a2f;--tx:#eef0fb;--mu:#9aa1c6;--ac:#8d95ff;--ok:#4fd699;--okb:#12392b;--no:#ff7a8f;--nob:#40161f;--bd:#2b3050}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.w{max-width:680px;margin:auto;padding:20px 16px 40px}
+h1{margin:6px 0 4px;font-size:clamp(1.6rem,6vw,2.2rem)}.sub{color:var(--mu);margin:0 0 18px}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:14px;margin-bottom:8px}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .4s}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px;box-shadow:0 8px 28px #0001;animation:in .35s both}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:var(--ac);border:1px solid var(--ac);border-radius:99px;padding:1px 10px;margin-bottom:8px}
+h2{font-size:1.2rem;margin:0 0 14px}
+.opt{display:flex;gap:10px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:12px 14px;border:2px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);font:inherit;cursor:pointer;transition:.15s}
+.opt:hover:not(:disabled){border-color:var(--ac)}.opt.sel{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}
+.opt.ok{border-color:var(--ok);background:var(--okb)}.opt.no{border-color:var(--no);background:var(--nob)}
+input[type=text],input[type=number]{width:100%;padding:12px;border:2px solid var(--bd);border-radius:14px;font:inherit;background:var(--card);color:var(--tx)}
+.btn{margin-top:14px;padding:12px 24px;border:0;border-radius:99px;background:var(--ac);color:#fff;font:600 1rem inherit;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:scale(1.04)}.btn:disabled{opacity:.4;cursor:default;transform:none}.btn.g{background:transparent;color:var(--ac);border:2px solid var(--ac)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:14px;animation:in .3s both}.fb.ok{background:var(--okb);border-left:5px solid var(--ok)}.fb.no{background:var(--nob);border-left:5px solid var(--no)}
+.big{font-size:clamp(3rem,14vw,5rem);font-weight:800;color:var(--ac);line-height:1;margin:6px 0}
+.rv{margin:8px 0;padding:10px 12px;border-radius:12px;font-size:14px}.rv.ok{background:var(--okb)}.rv.no{background:var(--nob)}
+.rv small{display:block;color:var(--mu)}
+#th{background:none;border:1px solid var(--bd);color:var(--tx);border-radius:99px;padding:4px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top"><span>Quiz · algorytmika</span><button id="th" aria-label="Zmień motyw">◐</button></div>
+<h1>Sprawdź się z algorytmów</h1><p class="sub">12 pytań: wybór pojedynczy i wielokrotny, prawda/fałsz, liczby i odpowiedzi tekstowe.</p>
+<div class="bar"><i id="pb"></i></div>
+<div id="app"></div>
+</div>
+<script>
+const Q=[
+{t:'single',q:'Jaka jest złożoność czasowa wyszukiwania binarnego w posortowanej tablicy?',o:['O(n)','O(log n)','O(n log n)','O(1)'],a:1,e:'Każde porównanie dzieli zakres poszukiwań na pół, więc potrzeba około log₂n kroków.'},
+{t:'tf',q:'Sortowanie bąbelkowe w najgorszym przypadku działa w czasie O(n²).',a:true,e:'Dla tablicy posortowanej odwrotnie każdy element trzeba przesunąć przez prawie całą tablicę, co daje rząd n² porównań.'},
+{t:'multi',q:'Które z algorytmów sortowania są stabilne? (zaznacz wszystkie poprawne)',o:['Sortowanie przez scalanie','Sortowanie przez wstawianie','Sortowanie przez wybieranie','Sortowanie bąbelkowe'],a:[0,1,3],e:'Scalanie, wstawianie i bąbelkowe nie zmieniają kolejności równych elementów. Wybieranie zamienia odległe elementy, więc zwykle jest niestabilne.'},
+{t:'num',q:'Ile porównań w najgorszym przypadku wykona wyszukiwanie binarne w posortowanej tablicy o 1023 elementach?',a:10,e:'Wynik to ⌊log₂1023⌋ + 1 = 9 + 1 = 10. Zakres kurczy się 1023 → 511 → 255 → … → 1.'},
+{t:'single',q:'Która struktura danych działa według zasady LIFO?',o:['Kolejka','Stos','Kopiec','Tablica haszująca'],a:1,e:'Stos zdejmuje element dodany jako ostatni (Last In, First Out). Kolejka działa odwrotnie: FIFO.'},
+{t:'text',q:'Jak nazywa się algorytm wyznaczający najkrótsze ścieżki z jednego wierzchołka w grafie z nieujemnymi wagami? (podaj nazwisko autora)',a:['dijkstra','dijkstry','e. w. dijkstra','edsger dijkstra'],e:'To algorytm Dijkstry z 1956 roku. Przy ujemnych wagach trzeba użyć np. algorytmu Bellmana–Forda.'},
+{t:'tf',q:'Algorytm quicksort zawsze działa w czasie O(n log n).',a:false,e:'Przy skrajnie złym wyborze pivota (np. zawsze najmniejszy element) czas rośnie do O(n²). Średnio jest to jednak O(n log n).'},
+{t:'single',q:'Jakiej struktury danych używa przeszukiwanie grafu wszerz (BFS)?',o:['Stosu','Kolejki','Drzewa BST','Stogu binarnego'],a:1,e:'Kolejka zapewnia odwiedzanie wierzchołków warstwami, od najbliższych do najdalszych.'},
+{t:'multi',q:'Które problemy mają nakładające się podproblemy i nadają się do programowania dynamicznego?',o:['Ciąg Fibonacciego','Najdłuższy wspólny podciąg','Problem plecakowy 0/1','Wyszukiwanie binarne'],a:[0,1,2],e:'W tych zadaniach te same podproblemy pojawiają się wielokrotnie, więc warto je zapamiętać. Wyszukiwanie binarne ich nie powtarza.'},
+{t:'num',q:'Ile krawędzi ma pełny graf nieskierowany o 6 wierzchołkach?',a:15,e:'Liczba par wierzchołków to n(n−1)/2 = 6·5/2 = 15.'},
+{t:'single',q:'Jaka jest złożoność czasowa sortowania przez scalanie (merge sort)?',o:['O(n)','O(n²)','O(n log n)','O(log n)'],a:2,e:'Drzewo podziałów ma log n poziomów, a scalanie na każdym z nich kosztuje O(n).'},
+{t:'text',q:'Jak nazywa się technika zapamiętywania wyników podproblemów, by nie liczyć ich wielokrotnie?',a:['memoizacja','memoryzacja','memoization'],e:'Memoizacja zamienia wykładniczą rekurencję (np. dla Fibonacciego) na obliczenia w czasie liniowym.'}];
+const $=s=>document.querySelector(s),app=$('#app'),L=['A','B','C','D'];
+$('#th').onclick=()=>{const d=document.documentElement;d.dataset.theme=getComputedStyle(d).getPropertyValue('--bg').trim()=='#0e1020'?'light':'dark'};
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let qs,i,score,res,sel,done;
+function start(){qs=sh(Q).map(q=>{if(!q.o)return q;const idx=sh(q.o.map((_,k)=>k));return{...q,o:idx.map(k=>q.o[k]),a:Array.isArray(q.a)?q.a.map(x=>idx.indexOf(x)):idx.indexOf(q.a)}});i=0;score=0;res=[];show()}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const TN={single:'Jedna odpowiedź',multi:'Wiele odpowiedzi',tf:'Prawda czy fałsz',num:'Liczba',text:'Odpowiedź tekstowa'};
+function show(){const q=qs[i];sel=new Set();done=false;$('#pb').style.width=i/qs.length*100+'%';
+let h=`<div class="card"><span class="tag">${i+1} / ${qs.length} · ${TN[q.t]}</span><h2>${esc(q.q)}</h2>`;
+if(q.t=='single'||q.t=='multi')h+=q.o.map((o,k)=>`<button class="opt" data-k="${k}"><b>${L[k]}</b> ${esc(o)}</button>`).join('');
+if(q.t=='tf')h+=['Prawda','Fałsz'].map((o,k)=>`<button class="opt" data-k="${k}">${o}</button>`).join('');
+if(q.t=='num')h+='<input id="in" type="number" inputmode="decimal" placeholder="Wpisz liczbę">';
+if(q.t=='text')h+='<input id="in" type="text" placeholder="Wpisz odpowiedź" autocomplete="off">';
+h+='<div id="fb"></div><button class="btn" id="ck" disabled>Sprawdź</button></div>';app.innerHTML=h;
+const ck=$('#ck');
+app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(done)return;const k=+b.dataset.k;if(q.t=='multi'){sel.has(k)?sel.delete(k):sel.add(k)}else{sel=new Set([k]);app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'))}
+b.classList.toggle('sel',sel.has(k));ck.disabled=!sel.size});
+const inp=$('#in');if(inp){inp.oninput=()=>ck.disabled=!inp.value.trim();inp.onkeydown=e=>{if(e.key=='Enter'&&!ck.disabled)ck.click()};inp.focus()}
+ck.onclick=()=>done?next():check()}
+function check(){const q=qs[i];let ok,ans;
+if(q.t=='single'){ok=sel.has(q.a);ans=q.o[[...sel][0]]}
+else if(q.t=='tf'){const v=[...sel][0]==0;ok=v===q.a;ans=v?'Prawda':'Fałsz'}
+else if(q.t=='multi'){ok=sel.size==q.a.length&&q.a.every(k=>sel.has(k));ans=[...sel].map(k=>q.o[k]).join(', ')}
+else if(q.t=='num'){const v=parseFloat($('#in').value.replace(',','.'));ok=v===q.a;ans=$('#in').value}
+else{const v=$('#in').value.trim().toLowerCase();ok=q.a.includes(v);ans=$('#in').value}
+done=true;if(ok)score++;res.push({q:q.q,ok,ans,e:q.e});
+app.querySelectorAll('.opt').forEach(b=>{const k=+b.dataset.k;b.disabled=true;
+const good=q.t=='tf'?(k==0)===q.a:Array.isArray(q.a)?q.a.includes(k):q.a===k;
+if(good)b.classList.add('ok');else if(sel.has(k))b.classList.add('no')});
+const inp=$('#in');if(inp)inp.disabled=true;
+const corr=q.t=='num'?q.a:q.t=='text'?q.a[0]:'';
+$('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'✓ Dobrze!':'✗ Niestety, to nie ta odpowiedź.'}</b>${!ok&&corr!==''?` Poprawna odpowiedź: <b>${esc(corr)}</b>.`:''}<br>${esc(q.e)}</div>`;
+$('#ck').textContent=i==qs.length-1?'Zobacz wynik':'Dalej →'}
+function next(){i++;i<qs.length?show():end()}
+function end(){$('#pb').style.width='100%';const p=Math.round(score/qs.length*100);
+const msg=p==100?'Perfekcyjnie! 🏆':p>=75?'Świetny wynik! 🎉':p>=50?'Dobrze, ale warto powtórzyć.':'Spróbuj jeszcze raz – dasz radę!';
+app.innerHTML=`<div class="card" style="text-align:center"><span class="tag">Wynik końcowy</span><div class="big">${score}/${qs.length}</div><p><b>${p}%</b> · ${msg}</p><button class="btn" id="rs">↻ Zacznij od nowa</button></div>
+<h2 style="margin-top:22px">Podsumowanie odpowiedzi</h2>`+res.map((r,k)=>`<div class="rv ${r.ok?'ok':'no'}"><b>${r.ok?'✓':'✗'} ${k+1}. ${esc(r.q)}</b><small>Twoja odpowiedź: ${esc(r.ans)}</small><small>${esc(r.e)}</small></div>`).join('');
+$('#rs').onclick=()=>{start();scrollTo({top:0,behavior:'smooth'})}}
+start();
+</script>
+</body>
+</html>
